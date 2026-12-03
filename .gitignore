@@ -1,0 +1,39 @@
+# --- secrets: never on GitHub (keys go to the Tab with android/tools/push_keys.ps1 or its Settings screen) ---
+**/secrets/
+*.keystore
+*.jks
+*.pem
+*.p12
+.env
+*.env
+google-services.json
+
+# --- build outputs and caches ---
+*.apk
+*.aab
+*.log
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+**/build/
+android/local.properties
+.idea/
+*.iml
+captures/
+.cxx/
+__pycache__/
+*.pyc
+node_modules/
+
+# --- personal: screenshots of the Tab can show the owner's face, recordings hold their voice ---
+/*.png
+/*.jpg
+/screenshots/
+*.wav
+
+# Sofia PC Link build output
+pc/**/bin/
+
+# InsightFace face model: non-commercial research licence, so not shared (see README)
+android/app/src/main/assets/faceid/*.onnx

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arc reactor launcher icon (adaptive icon foreground, 108dp canvas, safe zone 66dp) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- outer ring -->
+    <path android:strokeColor="#00D8FF" android:strokeWidth="2.5" android:fillColor="#00000000"
+        android:pathData="M54,25 a29,29 0 1,1 -0.01,0 z" />
+    <!-- segmented middle ring -->
+    <path android:strokeColor="#3FE4FF" android:strokeWidth="5" android:fillColor="#00000000"
+        android:strokeLineCap="butt"
+        android:pathData="M54,33 a21,21 0 0,1 18.2,10.5 M75,54 a21,21 0 0,1 -10.5,18.2 M54,75 a21,21 0 0,1 -18.2,-10.5 M33,54 a21,21 0 0,1 10.5,-18.2" />
+    <!-- glowing core -->
+    <path android:fillColor="#5500D8FF" android:pathData="M54,40 a14,14 0 1,1 -0.01,0 z" />
+    <path android:fillColor="#00D8FF" android:pathData="M54,45 a9,9 0 1,1 -0.01,0 z" />
+    <path android:fillColor="#E6FCFF" android:pathData="M54,49 a5,5 0 1,1 -0.01,0 z" />
+</vector>

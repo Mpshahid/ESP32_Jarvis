@@ -1,0 +1,15 @@
+# text files are stored with LF; scripts keep the line endings their shells need
+* text=auto
+gradlew text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+# models and binaries
+*.onnx binary
+*.glb binary
+*.jar binary
+*.png binary
+*.jpg binary
+*.webp binary

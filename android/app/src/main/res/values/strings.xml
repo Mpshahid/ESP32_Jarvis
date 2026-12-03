@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_control_label">Sofia full control</string>
+    <string name="tab_control_description">Lets Sofia read what other apps show and tap, type and scroll in them when you ask her to. It works only while Tab control is on in Sofia\'s own settings. She asks for your yes before sending, paying, deleting, calling or allowing anything, and never types passwords. What is on the screen goes to your AI so it can decide what to tap.</string>
+</resources>

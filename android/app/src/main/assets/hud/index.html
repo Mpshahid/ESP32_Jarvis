@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SOFIA</title>
+<link rel="stylesheet" href="hud.css">
+</head>
+<body>
+<div class="bg-grid"></div>
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="brand-mark"></span>SOFIA<span class="brand-sub">ROOM INTELLIGENCE · WALL PANEL</span></div>
+    <div class="chips">
+      <span class="chip ai-pick" id="chip-ai" role="button" aria-label="Choose which AI answers"><i></i>AI · <b id="ai-mode">AUTO</b> ▾</span>
+      <span class="chip" id="chip-home"><i></i>HOME LINK</span>
+      <span class="chip" id="chip-cam"><i></i>VISION</span>
+      <span class="chip" id="chip-wake"><i></i><span id="chip-wake-text">HEY SOFIA</span></span>
+      <span class="chip" id="chip-alerts"><i></i>PHONE ALERTS</span>
+    </div>
+    <div class="top-right">
+      <span id="people-pill" class="pill hidden"></span>
+      <button id="tab-toggle" class="tab-toggle mono" aria-label="Show or hide the Tab status panel"><svg viewBox="0 0 24 24"><path d="M3 13h4l2-6 4 12 2-6h6v-2h-4.5L13 4.6 9 16.4 7.6 11H3Z"/></svg><span id="battery"></span></button>
+      <button class="icon-btn" id="btn-settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm7.4-2.5a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.8 1.7 1l.3 2.5h4l.3-2.5c.6-.2 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ LEFT: Sofia + vision ============ -->
+  <section class="col left">
+    <div class="avatar-wrap" id="avatar-wrap">
+      <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+      <div id="avatar"></div>
+      <div class="avatar-fallback" id="avatar-fallback"><div class="orb"></div></div>
+      <div class="avatar-tag" id="avatar-tag">SOFIA · <b id="mood-label">NEUTRAL</b></div>
+      <div class="core-label"><div id="mode-label">STANDBY</div><div id="brain-label" class="brain-label"></div><div id="focus-label"></div></div>
+      <canvas class="siri" id="siri" width="176" height="176"></canvas>
+    </div>
+
+    <div class="panel vision" id="vision-panel">
+      <div class="panel-title"><span>VISION</span><span class="muted mono" id="vision-status">CAMERA OFFLINE</span></div>
+      <div class="cam-wrap">
+        <canvas id="cam" width="400" height="225"></canvas>
+        <div class="cam-corners"></div>
+        <div class="cam-idle" id="cam-idle">NO SIGNAL</div>
+      </div>
+      <div class="tracks" id="tracks"></div>
+    </div>
+
+    <div class="panel tabstat hidden" id="tabstat">
+      <div class="panel-title"><span>TAB</span><span class="muted mono" id="ts-sub">—</span></div>
+      <div class="ts-grid mono">
+        <div class="ts" id="ts-cpu"><label>CPU</label><b>--</b><i><s></s></i><small></small></div>
+        <div class="ts" id="ts-ram"><label>MEMORY</label><b>--</b><i><s></s></i><small></small></div>
+        <div class="ts" id="ts-bat"><label>BATTERY</label><b>--</b><i><s></s></i><small></small></div>
+        <div class="ts" id="ts-heat"><label>HEAT</label><b>--</b><i><s></s></i><small></small></div>
+        <div class="ts" id="ts-disk"><label>STORAGE</label><b>--</b><i><s></s></i><small></small></div>
+        <div class="ts" id="ts-net"><label>NETWORK</label><b>--</b><i><s></s></i><small></small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CENTRE: time, weather, chat ============ -->
+  <section class="col centre">
+    <div class="now">
+      <div class="clock"><span id="clock">--:--</span><span id="seconds" class="sec">:--</span></div>
+      <div class="now-side">
+        <div id="greeting" class="greeting">Hello</div>
+        <div id="date" class="muted caps"></div>
+      </div>
+      <div class="wx-now" id="wx-now">
+        <div class="wx-temp"><span id="wx-temp">--</span>°</div>
+        <div class="wx-meta"><div id="wx-desc">Weather loading…</div><div class="muted mono" id="wx-sub"></div></div>
+      </div>
+    </div>
+    <div class="forecast" id="forecast"></div>
+    <div class="roomstrip" id="roomstrip">
+      <div class="rs" id="rs-temp"><i><svg viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0ZM12 20a2 2 0 0 1-1-3.7V9h2v7.3A2 2 0 0 1 12 20Z"/></svg></i><div><b>--</b><small>ROOM</small></div><em></em></div>
+      <div class="rs" id="rs-hum"><i><svg viewBox="0 0 24 24"><path d="M12 2.7 6.3 9a7.5 7.5 0 1 0 11.4 0Zm0 17.3a5 5 0 0 1-5-5h2a3 3 0 0 0 3 3Z"/></svg></i><div><b>--</b><small>HUMIDITY</small></div><em></em></div>
+      <div class="rs" id="rs-lux"><i><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm-1-6h2v3h-2Zm0 19h2v3h-2ZM1 11h3v2H1Zm19 0h3v2h-3ZM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4Zm12.1 12.1 1.4-1.4 2.1 2.1-1.4 1.4ZM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1ZM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1Z"/></svg></i><div><b>--</b><small>LIGHT</small></div><em></em></div>
+      <div class="rs" id="rs-pir"><i><svg viewBox="0 0 24 24"><path d="M13.5 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3A7.3 7.3 0 0 0 19 13v-2a5 5 0 0 1-4.4-2.5l-1-1.6a2 2 0 0 0-2.6-.7L6 8.3V13h2V9.6l1.8-.7"/></svg></i><div><b>--</b><small>MOTION</small></div><em></em></div>
+    </div>
+
+    <div class="panel chat" id="chat">
+      <div class="msg jarvis">Hello, I'm Sofia. Say “Hey Sofia” or tap me.</div>
+    </div>
+  </section>
+
+  <!-- ============ RIGHT: environment, devices, timeline ============ -->
+  <section class="col right">
+    <div class="panel today">
+      <div class="today-col">
+        <div class="panel-title"><span id="cal-month">CALENDAR</span><span class="muted mono" id="cal-count"></span></div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="agenda" id="agenda"><div class="empty">Loading…</div></div>
+      </div>
+      <div class="today-col">
+        <div class="panel-title"><span>INBOX</span><button class="link" id="btn-mail-refresh"><span id="mail-count"></span> ↻</button></div>
+        <div class="mails" id="mails"><div class="empty">Loading…</div></div>
+      </div>
+    </div>
+
+    <div class="panel devices">
+      <div class="panel-title"><span>HOME · <span id="dev-count">0</span> DEVICES · <span id="dev-power">0 W</span></span><button class="link" id="btn-refresh">REFRESH</button></div>
+      <div class="tiles" id="tiles"><div class="empty">Link Smart Life in settings to see your devices.</div></div>
+    </div>
+
+    <div class="panel timeline">
+      <div class="panel-title"><span>EVENT LOG</span><span class="muted mono" id="rem-count"></span></div>
+      <div class="events" id="events"></div>
+    </div>
+  </section>
+
+  <!-- ============ BOTTOM: AI token monitor (tap for the daily table) ============ -->
+  <footer class="bottom usagebar mono" id="usagebar">
+    <div class="ub-title"><b>AI USAGE</b><span id="ub-model">—</span></div>
+    <div class="ub-stat hot"><label>TODAY · TOKENS</label><div><b id="ub-today">0</b><small id="ub-today-split">0 in · 0 out</small></div></div>
+    <div class="ub-stat"><label>TODAY · COST</label><div><b id="ub-today-cost">$0.00</b><small id="ub-today-calls">0 calls</small></div></div>
+    <div class="ub-stat"><label>LAST REPLY</label><div><b id="ub-last">—</b><small id="ub-last-sub">no reply yet</small></div></div>
+    <div class="ub-stat"><label>SINCE APP START</label><div><b id="ub-session">0</b><small id="ub-session-sub">0 calls</small></div></div>
+    <div class="ub-stat"><label>THIS MONTH</label><div><b id="ub-month">$0.00</b><small id="ub-month-sub">0 tokens</small></div></div>
+    <div class="ub-chart"><label>LAST 7 DAYS</label><div class="ub-bars" id="ub-bars"></div></div>
+  </footer>
+</div>
+
+<div id="dim" class="dim hidden"><div class="dim-clock" id="dim-clock">--:--</div><div class="dim-text">Standing by · security watch · touch to wake</div></div>
+<div id="toast" class="toast hidden"></div>
+
+<!-- device detail sheet -->
+<div id="device-sheet" class="modal hidden">
+  <div class="sheet small">
+    <h2 id="ds-name">Device</h2>
+    <div class="ds-grid" id="ds-grid"></div>
+    <div class="ds-row" id="ds-dim-row">
+      <label>Brightness <span id="ds-dim-v" class="mono">50%</span></label>
+      <input type="range" id="ds-dim" min="1" max="100" step="1">
+    </div>
+    <div class="ds-row" id="ds-warm-row">
+      <label>White <span class="mono"><span>warm</span> ↔ <span>cool</span></span></label>
+      <input type="range" id="ds-warm" min="0" max="100" step="1">
+    </div>
+    <div class="ds-row" id="ds-mode-row"><label>Mode</label><div class="chips-row" id="ds-modes"></div></div>
+    <div class="ds-row" id="ds-timer-row"><label>Timer <span class="mono" id="ds-timer-v"></span></label><div class="chips-row" id="ds-timers"></div></div>
+    <div class="ds-row" id="ds-opts-row"><label>Device settings</label><div id="ds-opts"></div></div>
+    <div class="ds-row" id="ds-colour-row">
+      <label>Colour</label>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div class="ds-row" id="ds-fx-row"><label>Effects</label><div class="chips-row" id="ds-fx"></div></div>
+    <p class="muted small" id="ds-src"></p>
+    <div class="sheet-actions"><button class="btn" id="ds-toggle">TOGGLE</button><button class="btn primary" id="ds-close">CLOSE</button></div>
+  </div>
+</div>
+
+<!-- AI usage detail -->
+<div id="usage-sheet" class="modal hidden">
+  <div class="sheet small">
+    <h2>AI usage · last 14 days</h2>
+    <table class="us-table mono"><thead><tr><th>Day</th><th>Calls</th><th>Tokens in</th><th>Tokens out</th><th>Cost</th></tr></thead><tbody id="us-rows"></tbody></table>
+    <p class="muted us-note" id="us-note"></p>
+    <div class="sheet-actions"><button class="btn primary" id="us-close">CLOSE</button></div>
+  </div>
+</div>
+
+<!-- routine form (Settings > Routines) -->
+<div id="routine-sheet" class="modal hidden routine-modal">
+  <div class="sheet small">
+    <h2 id="rf-title">New routine</h2>
+    <div class="rf">
+      <label>Name<input id="rf-name" type="text" maxlength="40" placeholder="e.g. Evening lights (optional)"></label>
+
+      <div class="rf-sec"><span class="rf-num">1</span><b>When</b></div>
+      <select id="rf-trigger" aria-label="When">
+        <optgroup label="Time">
+          <option value="time">⏰ At a set time</option>
+          <option value="sun">🌅 At sunrise or sunset</option>
+        </optgroup>
+        <optgroup label="You">
+          <option value="arrive">🏠 When I arrive</option>
+          <option value="leave">🚪 When I leave</option>
+          <option value="goodmorning">☀️ When I say “good morning” / “wake up”</option>
+          <option value="goodnight">🌙 When I say “good night”</option>
+          <option value="phrase">💬 When I say… (your own words)</option>
+        </optgroup>
+        <optgroup label="Devices and sensors">
+          <option value="sensor">📡 When a device or sensor…</option>
+        </optgroup>
+      </select>
+      <label id="rf-phrasebox" class="hidden">Words to say<input id="rf-phrase" type="text" maxlength="60" placeholder="e.g. movie time"></label>
+      <div id="rf-clockbox"><label>Time<input id="rf-time" type="time" value="07:00"></label></div>
+      <div id="rf-sunbox" class="rf-two hidden">
+        <label>Sun<select id="rf-sun"><option value="sunset">🌇 Sunset</option><option value="sunrise">🌅 Sunrise</option></select></label>
+        <label>Offset<select id="rf-offset"><option value="-60">1 hour before</option><option value="-30">30 min before</option><option value="-15">15 min before</option><option value="0" selected>Exactly then</option><option value="15">15 min after</option><option value="30">30 min after</option><option value="60">1 hour after</option></select></label>
+      </div>
+      <div id="rf-sensorbox" class="rf-sensor hidden">
+        <label>Device or sensor<select id="rf-sdev"></select></label>
+        <div class="rf-two">
+          <label>Reading<select id="rf-metric"></select></label>
+          <label>Condition<select id="rf-op"></select></label>
+        </div>
+        <label id="rf-thbox">Value<span class="rf-unit"><input id="rf-th" type="number" step="0.5" inputmode="decimal"><em id="rf-thunit"></em></span></label>
+        <div class="rf-now" id="rf-now"></div>
+        <label class="rf-check"><input type="checkbox" id="rf-win"> Only between
+          <input id="rf-win-a" type="time" value="18:00"> and <input id="rf-win-b" type="time" value="23:00"></label>
+      </div>
+
+      <div id="rf-condbox">
+        <div class="rf-sec"><span class="rf-num">2</span><b>Only if</b><small>optional</small></div>
+        <div class="rf-days" id="rf-daysbox">
+          <div class="chips-row" id="rf-days"></div>
+          <div class="chips-row rf-quick"><button data-q="all">Every day</button><button data-q="wk">Weekdays</button><button data-q="we">Weekends</button></div>
+        </div>
+        <label>Who's around<select id="rf-presence"><option value="">Whether I'm home or not</option><option value="home">Only when I'm home</option><option value="away">Only when I'm out</option></select></label>
+      </div>
+
+      <div class="rf-sec"><span class="rf-num" id="rf-donum">3</span><b>Do</b><small>in this order</small><button class="link" id="rf-add-act">+ ADD STEP</button></div>
+      <div id="rf-acts"></div>
+      <div id="rf-msg" class="rf-msg hidden"></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn hidden" id="rf-test">▶ TRY NOW</button>
+      <button class="btn" id="rf-cancel">CANCEL</button>
+      <button class="btn primary" id="rf-save">SAVE</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tab status detail -->
+<div id="tab-sheet" class="modal hidden">
+  <div class="sheet small">
+    <h2>Tab status <span class="muted mono" id="tsd-model"></span></h2>
+    <div class="tsd-charts">
+      <div><label>CPU CLOCK · SOFIA %</label><canvas id="tsd-cpu" width="600" height="120"></canvas></div>
+      <div><label>BATTERY TEMPERATURE °C</label><canvas id="tsd-heat" width="600" height="120"></canvas></div>
+      <div><label>FREE MEMORY GB</label><canvas id="tsd-ram" width="600" height="120"></canvas></div>
+      <div><label>INTERNET ROUND TRIP ms</label><canvas id="tsd-ping" width="600" height="120"></canvas></div>
+    </div>
+    <div class="ds-grid" id="tsd-grid"></div>
+    <p class="muted us-note">Android doesn't let apps see the whole system's CPU load, so CPU shows how hard the cores are clocked and Sofia's own share. The charts cover the last 15 minutes.</p>
+    <div class="sheet-actions"><button class="btn primary" id="tsd-close">CLOSE</button></div>
+  </div>
+</div>
+
+<!-- settings -->
+<div id="ai-menu" class="ai-menu hidden" role="menu">
+  <div class="ai-menu-h">WHICH AI ANSWERS</div>
+  <button data-m="small" role="menuitemradio"><b>Auto</b><small>Chat and quick questions on the Tab, the rest online</small></button>
+  <button data-m="off" role="menuitemradio"><b>Online only</b><small id="ai-online-note">The online AI answers everything: smartest, small cost</small></button>
+  <button data-m="all" role="menuitemradio"><b>Tab only · offline</b><small>The AI on the Tab answers everything: free and private, no web, maps or tools</small></button>
+  <div class="ai-menu-f">Commands like “switch on the lamp” or “play music” always work instantly, with no AI.</div>
+</div>
+
+<div id="settings" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="sheet settings-sheet">
+    <header class="set-head">
+      <div><h2>Settings</h2><p class="muted" id="setup-note"></p></div>
+    </header>
+
+    <div class="set-body">
+      <nav class="set-nav">
+        <button class="tab on" data-tab="general"><i>⚙</i><span>General<small>Name, language</small></span></button>
+        <button class="tab" data-tab="persona"><i>♥</i><span>Personality<small>Character, voice</small></span></button>
+        <button class="tab" data-tab="ai"><i>✦</i><span>AI brain<small>Which AI answers</small></span></button>
+        <button class="tab" data-tab="voice"><i>🎙</i><span>Voice<small>Wake word, listening</small></span></button>
+        <button class="tab" data-tab="camera"><i>◉</i><span>Camera &amp; presence<small>Coming and going, visitors</small></span></button>
+        <button class="tab" data-tab="routines"><i>⟳</i><span>Routines<small>Automatic actions</small></span></button>
+        <button class="tab" data-tab="people"><i>☺</i><span>People<small>Faces, passcode</small></span></button>
+        <button class="tab" data-tab="home"><i>⌂</i><span>Smart home<small>Smart Life devices</small></span></button>
+        <button class="tab" data-tab="mail"><i>✉</i><span>Mail<small>Gmail inbox</small></span></button>
+        <button class="tab" data-tab="alerts"><i>🔔</i><span>Phone alerts<small>Notifications to your phone</small></span></button>
+        <button class="tab" data-tab="control"><i>▣</i><span>Tab control<small>Apps, messages, settings</small></span></button>
+        <button class="tab" data-tab="memory"><i>❖</i><span>Memory<small>What she remembers</small></span></button>
+      </nav>
+
+      <div class="set-pages">
+
+        <!-- ============ GENERAL ============ -->
+        <section class="tabpage" data-page="general">
+          <h3>General</h3>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Your name</b><small>How Sofia addresses you. Leave empty for no name.</small></div>
+              <div class="rc"><input id="f-title" type="text" placeholder="e.g. Alex"></div></div>
+            <div class="row"><div class="rt"><b>Speech language</b><small>The accent Sofia listens for when you talk.</small></div>
+              <div class="rc"><select id="f-lang"><option value="en-IN">English (India)</option><option value="en-GB">English (UK)</option><option value="en-US">English (US)</option></select></div></div>
+            <div class="row"><div class="rt"><b>Home address</b><small>Where routes start ("how do I get to…"). An address or postcode. Empty = the tablet's own location.</small></div>
+              <div class="rc"><input id="f-home" type="text" placeholder="e.g. 10 High Street, SW1A 1AA"></div></div>
+            <div class="row"><div class="rt"><b>Music spectrum</b><small>The visualiser above the music player. Changes at once; you can also swipe the spectrum left or right to switch.</small></div>
+              <div class="rc"><select id="f-viz"><option value="bars">Glossy bars</option><option value="mirror">Mirror</option><option value="centre">Centre burst</option><option value="wave">Liquid wave</option><option value="dots">LED dots</option><option value="off">Off</option></select></div></div>
+            <div class="row"><div class="rt"><b>Spectrum colours</b><small>The spectrum's palette; the light strip uses the same. You can also swipe the spectrum up or down to switch.</small></div>
+              <div class="rc"><select id="f-viz-pal"><option value="aurora">Aurora</option><option value="rainbow">Rainbow</option><option value="fire">Fire</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="sunset">Sunset</option><option value="ice">Ice</option><option value="candy">Candy</option></select></div></div>
+          </div>
+        </section>
+
+        <!-- ============ PERSONALITY ============ -->
+        <section class="tabpage hidden" data-page="persona">
+          <h3>Personality</h3>
+          <p class="lead">How Sofia talks and sounds. Her name stays Sofia, because the wake word is trained on it.</p>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Character</b><small>Her general manner.</small></div>
+              <div class="rc"><select id="f-persona">
+                <option value="british">Friendly British · warm, witty, calm</option>
+                <option value="cheerful">Cheerful · upbeat and playful</option>
+                <option value="calm">Calm professional · polite and to the point</option>
+                <option value="sassy">Witty and teasing · dry humour</option>
+                <option value="caring">Caring friend · gentle and supportive</option>
+                <option value="desi">Desi friendly · Indian warmth, a little Hindi</option>
+              </select></div></div>
+            <div class="row"><div class="rt"><b>Reply length</b><small>How much she says in each answer.</small></div>
+              <div class="rc"><select id="f-length"><option value="short">Short</option><option value="normal">Normal</option><option value="detailed">Detailed</option></select></div></div>
+            <div class="row"><div class="rt"><b>Humour</b></div>
+              <div class="rc"><select id="f-humour"><option value="none">None</option><option value="some">A little</option><option value="lots">Lots</option></select></div></div>
+            <div class="row"><div class="rt"><b>Your own instructions</b><small>Anything else about how she should behave, e.g. “call me boss”, “keep me focused on studying”.</small></div>
+              <div class="rc"><textarea id="f-custom-persona" rows="3" maxlength="600" placeholder="optional"></textarea></div></div>
+          </div>
+          <h4>Voice</h4>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Voice</b><small>Voices marked “online” need the internet.</small></div>
+              <div class="rc"><select id="f-voice"></select></div></div>
+            <div class="row"><div class="rt"><b>Speed</b></div>
+              <div class="rc"><input id="f-rate" type="range" min="0.7" max="1.4" step="0.02"><span class="rv" id="v-rate"></span></div></div>
+            <div class="row"><div class="rt"><b>Pitch</b></div>
+              <div class="rc"><input id="f-pitch" type="range" min="0.8" max="1.3" step="0.02"><span class="rv" id="v-pitch"></span></div></div>
+            <div class="row-actions"><button class="btn" id="btn-test-voice">TEST VOICE</button></div>
+          </div>
+        </section>
+
+        <!-- ============ AI ============ -->
+        <section class="tabpage hidden" data-page="ai">
+          <h3>AI brain</h3>
+          <p class="lead">The AI that understands you and answers. You can switch any time; the usage bar shows the cost.</p>
+          <div class="card">
+            <div class="row"><div class="rt"><b>AI in use</b><small>Tap the one Sofia should use. Change its model in its card further down.</small></div></div>
+            <div class="ai-choices" id="ai-choices" role="radiogroup" aria-label="AI in use"></div>
+            <select id="f-ai" class="hidden"></select>
+            <p class="row-note" id="ai-now"></p>
+          </div>
+
+          <h4>On-device AI</h4>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Use the AI on the Tab <span class="state" id="st-local"></span></b><small>A small AI model that runs on the Tab itself: free, private, works without internet. It answers chat and quick questions; anything that needs a tool or the internet goes to the AI above.</small></div>
+              <div class="rc"><select id="f-local"><option value="small">Small tasks on the Tab</option><option value="all">Everything on the Tab (offline)</option><option value="off">Off</option></select></div></div>
+            <div class="row"><div class="rt"><b id="local-name">Qwen 2.5 1.5B</b><small id="local-note">Downloads once (about 1.6 GB) from Google's LiteRT model collection on Hugging Face.</small></div>
+              <div class="rc"><button class="btn" id="btn-local">DOWNLOAD</button></div></div>
+            <div class="localbar hidden" id="local-bar"><i id="local-fill"></i></div>
+          </div>
+
+          <h4>Claude (Anthropic)</h4>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Claude API key <span class="state" id="st-claude"></span></b><small>From console.anthropic.com. Stored encrypted; leave empty to keep the saved key.</small></div>
+              <div class="rc"><input id="f-claude" type="password" placeholder="sk-ant-…" autocomplete="off"></div></div>
+            <div id="claude-model-row"><div class="row"><div class="rt"><b>Claude model</b><small>Prices are per million tokens, in / out.</small></div></div>
+              <div id="claude-picker"></div>
+              <div class="hidden"><select id="f-claude-model">
+                <option value="claude-opus-5-5">Opus 5.5 · best balance ($4 / $20)</option>
+                <option value="claude-sonnet-5-5">Sonnet 5.5 · half the price ($2 / $10)</option>
+                <option value="claude-haiku-5-5">Haiku 5.5 · fastest, cheapest ($0.10 / $0.50)</option>
+                <option value="claude-fable-5-2">Fable 5.2 · most capable ($8 / $40)</option>
+              </select></div></div>
+          </div>
+
+          <h4>Other providers</h4>
+          <p class="lead">Any service with the common OpenAI-style API: paste its key, tap ↻ LIST MODELS, then search, filter and tap a model.</p>
+          <div id="providers"></div>
+          <div class="add-row">
+            <select id="f-preset" class="preset">
+              <option value="Google Gemini|https://generativelanguage.googleapis.com/v1beta/openai">Google Gemini</option>
+              <option value="OpenAI|https://api.openai.com/v1">OpenAI</option>
+              <option value="OpenRouter|https://openrouter.ai/api/v1">OpenRouter</option>
+              <option value="Groq|https://api.groq.com/openai/v1">Groq</option>
+              <option value="OpenCode|https://opencode.ai/inference/openai/v1">OpenCode (Zen)</option>
+              <option value="Custom|">Other (type the address)</option>
+            </select>
+            <button class="btn" id="btn-add-provider">+ ADD PROVIDER</button>
+          </div>
+        </section>
+
+        <!-- ============ VOICE ============ -->
+        <section class="tabpage hidden" data-page="voice">
+          <h3>Voice</h3>
+          <div class="card">
+            <div class="row"><div class="rt"><b>“Hey Sofia” hands-free</b><small>Listen for her name all the time. Off: tap her to talk.</small></div>
+              <div class="rc"><label class="switch"><input id="f-wake" type="checkbox"><span></span></label></div></div>
+            <div class="row"><div class="rt"><b>Keep listening in other apps</b><small>She still hears “Hey Sofia” while another app is open, and answers by voice (a notification shows it).</small></div>
+              <div class="rc"><label class="switch"><input id="f-listen-bg" type="checkbox"><span></span></label></div></div>
+            <div class="row"><div class="rt"><b>Wake sensitivity</b><small>Higher wakes more easily but may wake by mistake.</small></div>
+              <div class="rc"><select id="f-thr"><option value="0.25">High</option><option value="0.35">Normal</option><option value="0.5">Low</option></select></div></div>
+            <div class="row"><div class="rt"><b>Keep listening for</b><small>Minutes she keeps listening after you call her, so you can keep talking. 0 = one question each time.</small></div>
+              <div class="rc unit"><input id="f-conv" type="number" min="0" max="120" step="5"><span>min</span></div></div>
+          </div>
+        </section>
+
+        <!-- ============ CAMERA ============ -->
+        <section class="tabpage hidden" data-page="camera">
+          <h3>Camera &amp; presence</h3>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Use the camera</b><small>Sees when you come and go, recognises people, watches the room while you're out.</small></div>
+              <div class="rc"><label class="switch"><input id="f-presence" type="checkbox"><span></span></label></div></div>
+            <div class="row"><div class="rt"><b>Privacy mode</b><small>Camera completely off. Or just say “turn off the camera” / “turn on the camera”.</small></div>
+              <div class="rc"><label class="switch"><input id="f-privacy" type="checkbox"><span></span></label></div></div>
+            <div class="row"><div class="rt"><b>Show the camera on screen</b><small>The live picture in the VISION panel.</small></div>
+              <div class="rc"><label class="switch"><input id="f-preview" type="checkbox"><span></span></label></div></div>
+            <div class="row"><div class="rt"><b>Away after</b><small>Time without seeing you before she counts you as gone. The screen dims a minute later.</small></div>
+              <div class="rc unit"><input id="f-away" type="number" min="30" max="3600" step="10"><span>sec</span></div></div>
+          </div>
+          <h4>Visitors while you're away</h4>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Ask visitors who they are</b><small>She asks an unknown person their name and reason, and tells you.</small></div>
+              <div class="rc"><label class="switch"><input id="f-visitor-ask" type="checkbox"><span></span></label></div></div>
+            <div class="row"><div class="rt"><b>Let visitors use Sofia</b><small>Off: strangers can't give her requests or switch devices while you're out.</small></div>
+              <div class="rc"><label class="switch"><input id="f-visitor-use" type="checkbox"><span></span></label></div></div>
+          </div>
+          <h4>Your PC</h4>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Lock my PC when I leave, wake it when I'm back <span class="state" id="st-pc"></span></b><small>With Sofia PC Link on your PC: it locks when she sees you've left the room (and nobody has used it for 2 minutes), and wakes its screen when you come back so Windows Hello signs you in. Your PC's password never comes to her. Routines can lock or wake it too, and you can just ask her. Works as soon as you flip it.</small></div>
+              <div class="rc"><label class="switch"><input id="f-pc-link" type="checkbox"><span></span></label></div></div>
+            <div class="row"><div class="rt"><b>Link code</b><small>Type it once into Sofia PC Link (its icon by the PC's clock › Link with Sofia). Keep it private.</small></div>
+              <div class="rc"><span class="mono" id="pc-code">••••-••••-••••-••••</span> <button class="btn mini" id="btn-pc-show">SHOW</button> <button class="btn mini" id="btn-pc-new">NEW CODE</button></div></div>
+          </div>
+        </section>
+
+        <!-- ============ ROUTINES ============ -->
+        <section class="tabpage hidden" data-page="routines">
+          <h3>Routines</h3>
+          <p class="lead">Things Sofia does by herself. Add one here, or just tell her, e.g. “every night at 11, turn off all the lights”
+            or “when I come in, turn on the lamp light”. Tap a routine to change it. New ones are checked against the others for clashes.</p>
+          <h4>Learned from your days</h4>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Suggest routines from my habits</b><small>Sofia notices what you do at about the same time on most days and offers to do it for you. She also mentions it if something you usually switch off is still on. She always asks first.</small></div>
+              <div class="rc"><label class="switch"><input id="f-habit-tips" type="checkbox"><span></span></label></div></div>
+            <div id="habit-box"></div>
+          </div>
+          <h4>Your routines</h4>
+          <div class="sheet-actions left"><button class="btn primary" id="btn-add-routine">+ ADD ROUTINE</button></div>
+          <div class="card"><div class="routines" id="routines"></div></div>
+        </section>
+
+        <!-- ============ PEOPLE ============ -->
+        <section class="tabpage hidden" data-page="people">
+          <h3>People</h3>
+          <p class="lead">Faces are learned and kept on this tablet only. You can also say “Sofia, it's me, Alex” and give the passcode.</p>
+          <div class="card">
+            <div class="row"><div class="rt"><b>People she knows</b><small>Tap ✕ to forget someone (needs the passcode below).</small></div><div class="rc"></div></div>
+            <div class="faces" id="faces"></div>
+          </div>
+          <h4>Learn a face</h4>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Name</b><small>Stand in front of the camera first.</small></div>
+              <div class="rc"><input id="f-face-name" type="text" placeholder="e.g. Alex"></div></div>
+            <div class="row"><div class="rt"><b>Face passcode <span class="state" id="st-pass"></span></b><small>Needed to learn or forget a face.</small></div>
+              <div class="rc"><input id="f-face-pass" type="password" inputmode="numeric" placeholder="passcode" autocomplete="off"></div></div>
+            <div class="row-actions"><button class="btn primary" id="btn-enroll">LEARN THIS FACE</button></div>
+          </div>
+          <h4>Change the passcode</h4>
+          <div class="card">
+            <div class="row"><div class="rt"><b>New passcode</b><small>4 or more digits. Type the current one in “Face passcode” above, then SAVE.</small></div>
+              <div class="rc"><input id="f-new-pass" type="password" inputmode="numeric" placeholder="leave empty to keep" autocomplete="off"></div></div>
+          </div>
+        </section>
+
+        <!-- ============ SMART HOME ============ -->
+        <section class="tabpage hidden" data-page="home">
+          <h3>Smart home</h3>
+          <p class="lead">Your Smart Life devices, through a free Tuya cloud project (iot.tuya.com → your project → Overview).</p>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Access ID <span class="state" id="st-tuya"></span></b><small>Stored encrypted; leave empty to keep the saved one.</small></div>
+              <div class="rc"><input id="f-tuya-id" type="password" placeholder="Access ID / Client ID" autocomplete="off"></div></div>
+            <div class="row"><div class="rt"><b>Access Secret</b><small>Leave empty to keep the saved one.</small></div>
+              <div class="rc"><input id="f-tuya-secret" type="password" placeholder="Access Secret / Client Secret" autocomplete="off"></div></div>
+            <div class="row"><div class="rt"><b>Data center</b><small>Where your Smart Life account lives.</small></div>
+              <div class="rc"><select id="f-region">
+                <option value="eu">Central Europe (Indian &amp; UK accounts)</option><option value="weu">Western Europe</option>
+                <option value="in">India</option><option value="us">Western America</option><option value="eus">Eastern America</option>
+                <option value="sg">Singapore</option><option value="cn">China</option>
+              </select></div></div>
+          </div>
+          <h4>Direct Wi-Fi control</h4>
+          <p class="lead">Sofia talks to your devices directly over your Wi-Fi when she can (real states, instant switching) and uses the
+            Tuya cloud as a backup. Each device has a secret local key, normally taken from your account. If a device's key changes
+            (for example after re-pairing it), type the new one here and SAVE.</p>
+          <div class="card"><div class="localdevs" id="localdevs"></div></div>
+          <h4>Safety</h4>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Heater auto-off after</b><small>Any heater left on this long is switched off.</small></div>
+              <div class="rc unit"><input id="f-heater" type="number" min="10" max="720" step="10"><span>min</span></div></div>
+          </div>
+        </section>
+
+        <!-- ============ MAIL ============ -->
+        <section class="tabpage hidden" data-page="mail">
+          <h3>Mail</h3>
+          <p class="lead">Shows your newest Gmail messages in the INBOX panel. Read-only: nothing is sent, deleted or marked as read.</p>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Gmail address</b></div>
+              <div class="rc"><input id="f-mail-user" type="email" placeholder="you@gmail.com" autocomplete="off" spellcheck="false"></div></div>
+            <div class="row"><div class="rt"><b>App password <span class="state" id="st-mail"></span></b><small>16 letters from myaccount.google.com/apppasswords, not your normal password.</small></div>
+              <div class="rc"><input id="f-mail-pass" type="password" placeholder="leave empty to keep" autocomplete="off"></div></div>
+            <div class="row"><div class="rt"><b>Read new email aloud</b><small>“New email from …” when one arrives and you're here.</small></div>
+              <div class="rc"><label class="switch"><input id="f-al-mail" type="checkbox"><span></span></label></div></div>
+          </div>
+        </section>
+
+        <!-- ============ ALERTS ============ -->
+        <section class="tabpage hidden" data-page="alerts">
+          <h3>Phone alerts</h3>
+          <p class="lead">Sent to your phone through the free <b>ntfy</b> app: install it, tap +, and subscribe to the topic below. Keep the topic private.</p>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Phone alerts</b><small>Master switch for everything below.</small></div>
+              <div class="rc"><label class="switch"><input id="f-alerts" type="checkbox"><span></span></label></div></div>
+            <div class="row"><div class="rt"><b>Topic</b><small>Type this exactly in the ntfy app.</small></div>
+              <div class="rc"><input id="f-topic" type="text" autocomplete="off" spellcheck="false"></div></div>
+            <div class="row"><div class="rt"><b>Server</b><small>Leave as https://ntfy.sh unless you run your own.</small></div>
+              <div class="rc"><input id="f-server" type="text" placeholder="https://ntfy.sh"></div></div>
+            <div class="row-actions"><button class="btn" id="btn-test-alert">SEND TEST ALERT</button></div>
+          </div>
+          <h4>Send an alert when</h4>
+          <div class="card">
+            <div class="row"><div class="rt"><b>A stranger is in the room</b><small>While you're away, with a photo.</small></div>
+              <div class="rc"><label class="switch"><input id="f-al-unknown" type="checkbox"><span></span></label></div></div>
+            <div class="row"><div class="rt"><b>Someone arrives</b><small>Each time you or someone else gets back.</small></div>
+              <div class="rc"><label class="switch"><input id="f-al-arrive" type="checkbox"><span></span></label></div></div>
+            <div class="row"><div class="rt"><b>The heater is switched off</b><small>After the safety limit.</small></div>
+              <div class="rc"><label class="switch"><input id="f-al-heater" type="checkbox"><span></span></label></div></div>
+            <div class="row"><div class="rt"><b>The tablet's battery is low</b></div>
+              <div class="rc"><label class="switch"><input id="f-al-battery" type="checkbox"><span></span></label></div></div>
+            <div class="row"><div class="rt"><b>A reminder is due</b></div>
+              <div class="rc"><label class="switch"><input id="f-al-rem" type="checkbox"><span></span></label></div></div>
+          </div>
+        </section>
+
+        <!-- ============ TAB CONTROL ============ -->
+        <section class="tabpage hidden" data-page="control">
+          <h3>Tab control</h3>
+          <p class="lead">Let Sofia use this tablet's other apps for you: play in the YouTube app, write notes, type WhatsApp messages and emails, open Google Maps, and change the volume, brightness, Do Not Disturb and Bluetooth. Only you can ask her, not visitors.</p>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Let Sofia control this tablet</b><small>Off: she stays on her own screen. She won't open or use other apps or change the tablet's settings, and her floating bubble doesn't show. Works as soon as you flip it.</small></div>
+              <div class="rc"><label class="switch"><input id="f-tab-control" type="checkbox"><span></span></label></div></div>
+          </div>
+          <h4>What Android lets her do</h4>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Full control <span class="state" id="st-tc-access"></span></b><small>Android Settings › Accessibility › Sofia full control. She can read what's on the screen and tap, type and scroll in any app, and press Send after your yes. What's on the screen goes to your AI so it can decide what to tap.</small></div>
+              <div class="rc"><button class="btn mini" data-allow="accessibility">OPEN</button></div></div>
+            <div class="row"><div class="rt"><b>Contacts <span class="state" id="st-tc-contacts"></span></b><small>To find who “Mum” or “Ali” is, for WhatsApp and email.</small></div>
+              <div class="rc"><button class="btn mini" data-allow="contacts">ALLOW</button></div></div>
+            <div class="row"><div class="rt"><b>Brightness for every app <span class="state" id="st-tc-write"></span></b><small>Android's “Modify system settings” for Sofia.</small></div>
+              <div class="rc"><button class="btn mini" data-allow="writeSettings">OPEN</button></div></div>
+            <div class="row"><div class="rt"><b>Do Not Disturb <span class="state" id="st-tc-dnd"></span></b><small>Already allowed while her mail notification access is on.</small></div>
+              <div class="rc"><button class="btn mini" data-allow="dnd">OPEN</button></div></div>
+            <div class="row"><div class="rt"><b>Display over other apps <span class="state" id="st-tc-overlay"></span></b><small>So she can open apps, and come back, while another app is in front.</small></div>
+              <div class="rc"><button class="btn mini" data-allow="overlay">OPEN</button></div></div>
+          </div>
+          <p class="lead">Anything that sends, posts, pays, buys, deletes, calls or allows waits for your clear “yes”. She never types passwords, and leaves permission and install screens and the tablet's security settings to you.</p>
+        </section>
+
+        <!-- ============ MEMORY ============ -->
+        <section class="tabpage hidden" data-page="memory">
+          <h3>Memory</h3>
+          <p class="lead">What Sofia remembers about you. Everything stays on this tablet. You can also say “remember that …” or “forget that …”.</p>
+          <div class="card">
+            <div class="row"><div class="rt"><b>Remember key points</b><small>Saved by themselves a few minutes after each conversation.</small></div>
+              <div class="rc"><label class="switch"><input id="f-mem-auto" type="checkbox"><span></span></label></div></div>
+            <div class="row"><div class="rt"><b>Ask how I feel every</b><small>Mood check-in while you're here. 0 = never. “Not now” stops it for the day.</small></div>
+              <div class="rc unit"><input id="f-mood" type="number" min="0" max="24" step="1"><span>hours</span></div></div>
+            <div class="row"><div class="rt"><b>Summary of my day at</b><small>Spoken if you're here, sent to your phone if not. Clear the time to turn it off.</small></div>
+              <div class="rc"><input id="f-summary" type="time"></div></div>
+          </div>
+          <h4>What she remembers</h4>
+          <div class="card">
+            <div class="memlist" id="memlist"></div>
+            <p class="row-note" id="mem-info"></p>
+            <div class="row-actions"><button class="btn danger" id="btn-mem-clear">FORGET EVERYTHING</button></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <footer class="set-foot"><span class="muted small">Changes apply when you tap SAVE.</span>
+      <div><button class="btn" id="btn-cancel">CLOSE</button><button class="btn primary" id="btn-save">SAVE</button></div></footer>
+  </div>
+</div>
+
+<canvas class="spectrum" id="spectrum"></canvas>
+<script type="importmap">{ "imports": { "three": "./avatar/three/three.module.js", "three/addons/": "./avatar/three/addons/" } }</script>
+<script src="hud.js"></script>
+<script type="module">
+import { TalkingHead } from "./avatar/modules/talkinghead.mjs";
+(async () => {
+  const node = document.getElementById("avatar");
+  try {
+    const head = new TalkingHead(node, {
+      lipsyncModules: ["en"], lipsyncLang: "en", cameraView: "upper", cameraRotateEnable: false, cameraPanEnable: false, cameraZoomEnable: false,
+      avatarMood: "neutral", avatarIdleEyeContact: 0.6, avatarSpeakingEyeContact: 0.9, modelFPS: 30, modelPixelRatio: 1,
+      lightAmbientIntensity: 2, lightDirectIntensity: 30, cameraY: 0.02,
+    });
+    await head.showAvatar({ url: "./avatar/avatars/sofia.glb", body: "F", avatarMood: "neutral", lipsyncLang: "en" });
+    head.lookAtCamera(800);
+    window.hud.avatarReady(head);
+  } catch (e) { console.error("avatar failed", e); window.hud.avatarReady(null); }
+})();
+</script>
+</body>
+</html>
